@@ -159,9 +159,10 @@ polling `magi show` / `magi task show`:
   report and exits. Commit first; it reviews the branch, not
   uncommitted edits.
 - **If that job dies or is cut off, do not start the review again.**
-  The review goes on without it. Wait for the task ID it printed
-  (needs magi >= 0.289.0), then read the report with `magi show <run>`,
-  using the `run` from the output:
+  The review goes on without it. Wait for the task ID it printed, then
+  read the report with `magi show <run>`, using the `run` from the
+  output. Needs magi >= 0.289.0; on an older one, check
+  `magi task show <id>` every few minutes instead.
 
   ```sh
   magi task wait <id> --timeout 7200 --json
@@ -181,8 +182,10 @@ What `magi task wait` reports:
   - `held`, `decision`, `blocked`: it needs somebody. Report it to the
     owner; do not release the task or answer the decision for them.
     Until they act, another wait returns the same status at once.
-  - `timeout`, `outdated`: the task itself is unaffected. Wait again;
-    after repeated timeouts, look at `magi task show <id>`.
+  - `timeout`: the task goes on. Wait again; after repeated timeouts,
+    look at `magi task show <id>`.
+  - `outdated`: a newer magi rewrote the task. Wait again with that
+    version; the old binary only returns `outdated` again at once.
   - `removed`: deleted while you waited.
 - **Always pass `--timeout`.** A few rare holds never end a wait
   without one.
